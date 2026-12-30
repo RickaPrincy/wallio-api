@@ -12,6 +12,7 @@ import {
   UserModule,
   ProjectModule,
   ProjectItemModule,
+  BudgetModule,
   LabelModule,
   RecurringTransactionModule,
 } from "./modules";
@@ -36,6 +37,7 @@ import {
     InitInfoModule,
     ProjectModule,
     ProjectItemModule,
+    BudgetModule,
     LabelModule,
     RecurringTransactionModule,
   ],

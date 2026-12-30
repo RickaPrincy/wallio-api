@@ -6,6 +6,8 @@ import {
   Label,
   RecurringTransaction,
   RecurringTransactionOccurrence,
+  Budget,
+  BudgetItem,
 } from "@wallio/entities";
 
 export class InitInfo {
@@ -16,4 +18,6 @@ export class InitInfo {
   labels: Label[];
   recurringTransactions: RecurringTransaction[];
   recurringTransactionOccurrences: RecurringTransactionOccurrence[];
+  budgets: Budget[];
+  budgetItems: BudgetItem[];
 }

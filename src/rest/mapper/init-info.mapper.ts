@@ -4,6 +4,8 @@ import { TransactionMapper } from "./transaction.mapper";
 import { ProjectMapper } from "./project.mapper";
 import { ProjectItemMapper } from "./project-item.mapper";
 import { LabelMapper } from "./label.mapper";
+import { BudgetMapper } from "./budget.mapper";
+import { BudgetItemMapper } from "./budget-item.mapper";
 import { RecurringTransactionMapper } from "./recurring-transaction.mapper";
 import { RecurringTransactionOccurrenceMapper } from "./recurring-transaction-occurrence.mapper";
 import { InitInfo as RestInitInfo } from "../model";
@@ -18,7 +20,9 @@ export class InitInfoMapper {
     private readonly projectItemMapper: ProjectItemMapper,
     private readonly labelMapper: LabelMapper,
     private readonly recurringTransactionMapper: RecurringTransactionMapper,
-    private readonly occurrenceMapper: RecurringTransactionOccurrenceMapper
+    private readonly occurrenceMapper: RecurringTransactionOccurrenceMapper,
+    private readonly budgetMapper: BudgetMapper,
+    private readonly budgetItemMapper: BudgetItemMapper
   ) {}
 
   async toRest(initInfo: InitInfo): Promise<RestInitInfo> {
@@ -54,6 +58,8 @@ export class InitInfoMapper {
       recurringTransactionOccurrences: this.occurrenceMapper.toRestList(
         initInfo.recurringTransactionOccurrences
       ),
+      budgets: this.budgetMapper.toRestList(initInfo.budgets),
+      budgetItems: this.budgetItemMapper.toRestList(initInfo.budgetItems),
     };
   }
 }

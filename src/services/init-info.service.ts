@@ -6,6 +6,8 @@ import { TransactionService } from "./transaction.service";
 import { ProjectService } from "./project.service";
 import { ProjectItemService } from "./project-item.service";
 import { LabelService } from "./label.service";
+import { BudgetService } from "./budget.service";
+import { BudgetItemService } from "./budget-item.service";
 import { RecurringTransactionService } from "./recurring-transaction.service";
 import { RecurringTransactionOccurrenceService } from "./recurring-transaction-occurrence.service";
 import {
@@ -16,6 +18,8 @@ import {
   Label,
   RecurringTransaction,
   RecurringTransactionOccurrence,
+  Budget,
+  BudgetItem,
 } from "@wallio/entities";
 
 @Injectable()
@@ -27,7 +31,9 @@ export class InitInfoService {
     private readonly projectItemService: ProjectItemService,
     private readonly labelService: LabelService,
     private readonly recurringTransactionService: RecurringTransactionService,
-    private readonly occurrenceService: RecurringTransactionOccurrenceService
+    private readonly occurrenceService: RecurringTransactionOccurrenceService,
+    private readonly budgetService: BudgetService,
+    private readonly budgetItemService: BudgetItemService
   ) {}
 
   // Fetches exactly `take` items starting at offset `skip` within a single
@@ -56,7 +62,9 @@ export class InitInfoService {
   // for the first five stages stays byte-for-byte unchanged: a client mid-
   // sync when this landed is unaffected, only one that reaches "all empty"
   // ever sees the 6th array. recurringTransactionOccurrences is the 7th,
-  // appended the same way.
+  // appended the same way. budgets and budgetItems are the 8th and 9th: a
+  // client too old to know them sees such a page as empty and stops there,
+  // which is only harmless while nothing it knows comes after them.
   async getByUserId(
     userId: string,
     pagination: PaginationParams
@@ -81,6 +89,10 @@ export class InitInfoService {
     let labels: Label[] = [];
     let recurringTransactions: RecurringTransaction[] = [];
     let recurringTransactionOccurrences: RecurringTransactionOccurrence[] = [];
+    let budgets: Budget[] = [];
+    let budgetItems: BudgetItem[] = [];
+    const budgetCriteria = { user: { id: userId } };
+    const budgetItemCriteria = { budget: { user: { id: userId } } };
 
     if (remaining > 0) {
       const total = await this.walletService.count(walletCriteria);
@@ -180,9 +192,39 @@ export class InitInfoService {
 
     if (remaining > 0) {
       const total = await this.occurrenceService.count(occurrenceCriteria);
-      if (cursor < total) {
+      if (cursor >= total) {
+        cursor -= total;
+      } else {
         recurringTransactionOccurrences = await this.fetchOffset(
           (p) => this.occurrenceService.findAll(p, occurrenceCriteria),
+          cursor,
+          remaining
+        );
+        remaining -= recurringTransactionOccurrences.length;
+        cursor = 0;
+      }
+    }
+
+    if (remaining > 0) {
+      const total = await this.budgetService.count(budgetCriteria);
+      if (cursor >= total) {
+        cursor -= total;
+      } else {
+        budgets = await this.fetchOffset(
+          (p) => this.budgetService.findAll(p, budgetCriteria),
+          cursor,
+          remaining
+        );
+        remaining -= budgets.length;
+        cursor = 0;
+      }
+    }
+
+    if (remaining > 0) {
+      const total = await this.budgetItemService.count(budgetItemCriteria);
+      if (cursor < total) {
+        budgetItems = await this.fetchOffset(
+          (p) => this.budgetItemService.findAll(p, budgetItemCriteria),
           cursor,
           remaining
         );
@@ -197,6 +239,8 @@ export class InitInfoService {
       labels,
       recurringTransactions,
       recurringTransactionOccurrences,
+      budgets,
+      budgetItems,
     });
   }
 
@@ -208,6 +252,8 @@ export class InitInfoService {
     labels?: Label[];
     recurringTransactions?: RecurringTransaction[];
     recurringTransactionOccurrences?: RecurringTransactionOccurrence[];
+    budgets?: Budget[];
+    budgetItems?: BudgetItem[];
   }): InitInfo {
     const result = new InitInfo();
     result.wallets = partial.wallets ?? [];
@@ -218,6 +264,8 @@ export class InitInfoService {
     result.recurringTransactions = partial.recurringTransactions ?? [];
     result.recurringTransactionOccurrences =
       partial.recurringTransactionOccurrences ?? [];
+    result.budgets = partial.budgets ?? [];
+    result.budgetItems = partial.budgetItems ?? [];
     return result;
   }
 }

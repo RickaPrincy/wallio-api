@@ -5,6 +5,8 @@ export * from "./transaction.service";
 export * from "./init-info.service";
 export * from "./project.service";
 export * from "./project-item.service";
+export * from "./budget.service";
+export * from "./budget-item.service";
 export * from "./label.service";
 export * from "./recurring-transaction.service";
 export * from "./recurring-transaction-occurrence.service";

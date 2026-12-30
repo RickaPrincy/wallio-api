@@ -27,6 +27,21 @@ const project = (id: string) => ({
   createdAt: NOW,
   updatedAt: NOW,
 });
+const budget = (id: string) => ({
+  id,
+  name: "Budget January",
+  createdAt: NOW,
+  updatedAt: NOW,
+});
+const budgetItem = (id: string, budgetId: string) => ({
+  id,
+  budgetId,
+  description: "Refund",
+  amount: "10.00",
+  type: "CREDIT",
+  createdAt: NOW,
+  updatedAt: NOW,
+});
 const transaction = (id: string, walletId: string) => ({
   id,
   walletId,
@@ -123,6 +138,32 @@ describe("Ownership on PUT routes (e2e)", () => {
     expect((await put(JOHN, "projects", [project(johnProjectId)])).status).toBe(
       200
     );
+  });
+
+  it("saves a budget, keeps it private and returns it in init", async () => {
+    const budgetId = randomUUID();
+    const itemId = randomUUID();
+    expect((await put(JANE, "budgets", [budget(budgetId)])).status).toBe(200);
+    const saved = await put(JANE, "budget-items", [
+      budgetItem(itemId, budgetId),
+    ]);
+    expect(saved.status).toBe(200);
+    expect(saved.body[0]).toMatchObject({ budgetId, priority: "NORMAL" });
+
+    const stolen = await put(JOHN, "budgets", [budget(budgetId)]);
+    expect(stolen.status).toBe(400);
+    const added = await put(JOHN, "budget-items", [
+      budgetItem(randomUUID(), budgetId),
+    ]);
+    expect(added.status).toBe(400);
+    const invalid = await put(JANE, "budget-items", [
+      { ...budgetItem(itemId, budgetId), type: "OTHER" },
+    ]);
+    expect(invalid.status).toBe(400);
+
+    const init = await get(JANE, "init?page=1&pageSize=100");
+    expect(init.body.budgets).toHaveLength(1);
+    expect(init.body.budgetItems[0]).toMatchObject({ id: itemId, budgetId });
   });
 
   it("refuses to overwrite a wallet of someone else", async () => {

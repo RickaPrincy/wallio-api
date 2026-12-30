@@ -31,6 +31,8 @@ async function drainAll(service: InitInfoService, pageSize: number) {
     labels: [] as any[],
     recurringTransactions: [] as any[],
     recurringTransactionOccurrences: [] as any[],
+    budgets: [] as any[],
+    budgetItems: [] as any[],
   };
 
   let page = 1;
@@ -46,6 +48,8 @@ async function drainAll(service: InitInfoService, pageSize: number) {
     collected.recurringTransactionOccurrences.push(
       ...info.recurringTransactionOccurrences
     );
+    collected.budgets.push(...info.budgets);
+    collected.budgetItems.push(...info.budgetItems);
 
     const allEmpty =
       info.wallets.length === 0 &&
@@ -54,7 +58,9 @@ async function drainAll(service: InitInfoService, pageSize: number) {
       info.projectItems.length === 0 &&
       info.labels.length === 0 &&
       info.recurringTransactions.length === 0 &&
-      info.recurringTransactionOccurrences.length === 0;
+      info.recurringTransactionOccurrences.length === 0 &&
+      info.budgets.length === 0 &&
+      info.budgetItems.length === 0;
 
     if (allEmpty) return collected;
     page++;
@@ -63,9 +69,25 @@ async function drainAll(service: InitInfoService, pageSize: number) {
   throw new Error("drainAll did not terminate — possible infinite loop");
 }
 
-function buildService(
-  counts: [number, number, number, number, number, number, number?]
-) {
+type Counts = [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number?,
+  number?,
+  number?,
+];
+
+function buildService(counts: Counts) {
+  const budgets = Array.from({ length: counts[7] ?? 0 }, (_, i) => ({
+    id: `budget-${i}`,
+  }));
+  const budgetItems = Array.from({ length: counts[8] ?? 0 }, (_, i) => ({
+    id: `budget-item-${i}`,
+  }));
   const wallets = Array.from({ length: counts[0] }, (_, i) => ({
     id: `wallet-${i}`,
   }));
@@ -97,7 +119,9 @@ function buildService(
     fakeService(projectItems) as any,
     fakeService(labels) as any,
     fakeService(recurringTransactions) as any,
-    fakeService(recurringTransactionOccurrences) as any
+    fakeService(recurringTransactionOccurrences) as any,
+    fakeService(budgets) as any,
+    fakeService(budgetItems) as any
   );
 
   return {
@@ -109,13 +133,13 @@ function buildService(
     labels,
     recurringTransactions,
     recurringTransactionOccurrences,
+    budgets,
+    budgetItems,
   };
 }
 
 describe("InitInfoService.getByUserId (full drain)", () => {
-  const scenarios: Array<
-    [number, number, number, number, number, number, number?]
-  > = [
+  const scenarios: Counts[] = [
     [3, 2, 4, 1, 5, 6],
     [0, 0, 0, 0, 0, 0],
     [1, 0, 0, 0, 0, 0],
@@ -132,6 +156,9 @@ describe("InitInfoService.getByUserId (full drain)", () => {
     [0, 0, 0, 0, 0, 0, 1],
     [0, 0, 0, 0, 0, 3, 40],
     [5, 5, 5, 5, 5, 5, 5],
+    [0, 0, 0, 0, 0, 0, 0, 3, 12],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [3, 2, 4, 1, 5, 6, 9, 2, 8],
   ];
   const pageSizes = [1, 2, 3, 5, 7, 10, 100];
 
@@ -147,6 +174,8 @@ describe("InitInfoService.getByUserId (full drain)", () => {
           labels,
           recurringTransactions,
           recurringTransactionOccurrences,
+          budgets,
+          budgetItems,
         } = buildService(counts);
 
         const collected = await drainAll(service, pageSize);
@@ -160,6 +189,8 @@ describe("InitInfoService.getByUserId (full drain)", () => {
         expect(collected.recurringTransactionOccurrences).toEqual(
           recurringTransactionOccurrences
         );
+        expect(collected.budgets).toEqual(budgets);
+        expect(collected.budgetItems).toEqual(budgetItems);
       });
     }
   }

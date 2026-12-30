@@ -5,6 +5,8 @@ export * from "./transaction.controller";
 export * from "./init-info.controller";
 export * from "./project.controller";
 export * from "./project-item.controller";
+export * from "./budget.controller";
+export * from "./budget-item.controller";
 export * from "./label.controller";
 export * from "./recurring-transaction.controller";
 export * from "./recurring-transaction-occurrence.controller";

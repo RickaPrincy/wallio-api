@@ -4,6 +4,8 @@ export * from "./transaction.mapper";
 export * from "./init-info.mapper";
 export * from "./project.mapper";
 export * from "./project-item.mapper";
+export * from "./budget.mapper";
+export * from "./budget-item.mapper";
 export * from "./label.mapper";
 export * from "./recurring-transaction.mapper";
 export * from "./recurring-transaction-occurrence.mapper";

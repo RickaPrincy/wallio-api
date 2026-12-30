@@ -7,6 +7,9 @@ import { Label } from "./label";
 import { RecurringTransaction } from "./recurring-transaction";
 import { RecurringTransactionOccurrence } from "./recurring-transaction-occurrence";
 
+import { Budget } from "./budget";
+import { BudgetItem } from "./budget-item";
+
 export class InitInfo {
   @ApiProperty({ type: Wallet, isArray: true })
   wallets: Wallet[];
@@ -31,4 +34,12 @@ export class InitInfo {
   // Seventh stage, appended after recurringTransactions the same way.
   @ApiProperty({ type: RecurringTransactionOccurrence, isArray: true })
   recurringTransactionOccurrences: RecurringTransactionOccurrence[];
+
+  // Eighth and ninth stages. They must stay after everything older clients
+  // know about: to them a page holding only budgets is empty, the end.
+  @ApiProperty({ type: Budget, isArray: true })
+  budgets: Budget[];
+
+  @ApiProperty({ type: BudgetItem, isArray: true })
+  budgetItems: BudgetItem[];
 }
